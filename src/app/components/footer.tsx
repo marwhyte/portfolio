@@ -21,9 +21,7 @@ const Footer = () => {
           <div className='mx-auto max-w-2xl lg:max-w-5xl'>
             <div className='flex flex-col items-center justify-between gap-6 sm:flex-row'>
               <div className='flex flex-wrap justify-center gap-x-6 gap-y-1 text-sm font-medium text-gray-800 dark:text-gray-200'>
-                <NavLink href='/'>Home</NavLink>
                 <NavLink href='/blog'>Blog</NavLink>
-                <NavLink href='/#work'>My work</NavLink>
                 {/* <NavLink href='/#contact'>Contact</NavLink> */}
               </div>
               <p className='max-w-[400px] px-4 text-center text-sm text-gray-600 dark:text-gray-400 lg:px-0 lg:text-left'>
