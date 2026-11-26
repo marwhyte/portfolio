@@ -8,7 +8,9 @@ import SocialIcons from './social-icons';
 
 const Header = () => {
   const navigation = [
+    { name: 'Home', href: '/' },
     { name: 'Blog', href: '/blog' },
+    { name: 'My work', href: '/#work' },
     // { name: 'Contact', href: '/#contact' },
   ];
 
@@ -35,7 +37,7 @@ const Header = () => {
         aria-label='Global'
       >
         <div className='flex lg:flex-1'>
-          <a href='/blog' className='-m-1.5 p-1.5'>
+          <a href='/#' className='-m-1.5 p-1.5'>
             <span className='sr-only'>Marco Whyte</span>
           </a>
         </div>
