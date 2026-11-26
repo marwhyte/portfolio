@@ -10,9 +10,7 @@ import { rehypeAccessibleEmojis } from 'rehype-accessible-emojis';
 const nextConfig = {
   // Configure `pageExtensions`` to include MDX files
   pageExtensions: ['js', 'jsx', 'mdx', 'ts', 'tsx'],
-  async redirects() {
-    return [{ source: '/', destination: '/blog', permanent: false }];
-  },
+  // Optionally, add any other Next.js config below
 };
 
 const withMDX = createMDX({
