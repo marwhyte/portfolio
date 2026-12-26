@@ -4,6 +4,18 @@ import { CSSProperties, ReactNode, useEffect, useRef, useState } from 'react';
 import { TripRow, TripsTable } from './trips-table';
 import styles from './zite-work.module.css';
 
+const PHONE = '(max-width: 820px)';
+
+const centreIn = (list: HTMLElement | null, item?: HTMLElement | null) => {
+  if (!list || !item) return;
+  list.scrollTo({
+    left: item.offsetLeft - (list.clientWidth - item.offsetWidth) / 2,
+    behavior: matchMedia('(prefers-reduced-motion: reduce)').matches
+      ? 'auto'
+      : 'smooth',
+  });
+};
+
 const step = (i: number) => ({ '--i': i }) as CSSProperties;
 
 const services = [
@@ -109,9 +121,12 @@ export function ZiteWork({ trips }: { trips: TripRow[] }) {
   const [active, setActive] = useState(0);
   const [seen, setSeen] = useState<number[]>([]);
   const panels = useRef<(HTMLElement | null)[]>([]);
+  const deck = useRef<HTMLDivElement>(null);
+  const tabs = useRef<HTMLUListElement>(null);
 
   const chapters: {
     title: string;
+    tab: string;
     text: string;
     href: string;
     link: string;
@@ -120,6 +135,7 @@ export function ZiteWork({ trips }: { trips: TripRow[] }) {
   }[] = [
     {
       title: 'The database',
+      tab: 'Database',
       text: 'I built the Zite Database: a spreadsheet to look at, Postgres underneath. Linked records, lookups, formulas, undo. This small one works, so change something.',
       href: 'https://www.zite.com/database',
       link: 'Zite Database',
@@ -128,6 +144,7 @@ export function ZiteWork({ trips }: { trips: TripRow[] }) {
     },
     {
       title: 'Integrations',
+      tab: 'Integrations',
       text: 'Connecting Zite to the tools teams already use, from Stripe and Notion to Slack, HubSpot and the Microsoft suite.',
       href: 'https://www.zite.com/integrations',
       link: 'See them all',
@@ -136,6 +153,7 @@ export function ZiteWork({ trips }: { trips: TripRow[] }) {
     },
     {
       title: 'Automations',
+      tab: 'Automations',
       text: 'Work that runs without you: on a schedule, from a webhook, or when your data changes.',
       href: 'https://www.zite.com/automations',
       link: 'Zite Automations',
@@ -144,6 +162,7 @@ export function ZiteWork({ trips }: { trips: TripRow[] }) {
     },
     {
       title: 'Building from Claude and ChatGPT',
+      tab: 'Claude and ChatGPT',
       text: 'An MCP server that lets the assistant you already use create, edit and publish Zite apps.',
       href: 'https://developers.zite.com/mcp/build-tools',
       link: 'Read the docs',
@@ -154,13 +173,24 @@ export function ZiteWork({ trips }: { trips: TripRow[] }) {
 
   useEffect(() => {
     const indexOf = (el: Element) => panels.current.indexOf(el as HTMLElement);
-    const centre = new IntersectionObserver(
-      (entries) =>
-        entries.forEach(
-          (e) => e.isIntersecting && setActive(indexOf(e.target))
-        ),
-      { rootMargin: '-50% 0px -50% 0px' }
-    );
+    const phone = matchMedia(PHONE);
+    let centre: IntersectionObserver | undefined;
+    // Phones swipe sideways through the panels, wider screens scroll down them
+    const watchCentre = () => {
+      centre?.disconnect();
+      centre = new IntersectionObserver(
+        (entries) =>
+          entries.forEach(
+            (e) => e.isIntersecting && setActive(indexOf(e.target))
+          ),
+        phone.matches
+          ? { root: deck.current, rootMargin: '0px -50%' }
+          : { rootMargin: '-50% 0px' }
+      );
+      panels.current.forEach((el) => el && centre?.observe(el));
+    };
+    watchCentre();
+    phone.addEventListener('change', watchCentre);
     const arrival = new IntersectionObserver(
       (entries) =>
         entries.forEach((e) => {
@@ -170,38 +200,44 @@ export function ZiteWork({ trips }: { trips: TripRow[] }) {
         }),
       { threshold: 0.35 }
     );
-    panels.current.forEach((el) => {
-      if (!el) return;
-      centre.observe(el);
-      arrival.observe(el);
-    });
+    panels.current.forEach((el) => el && arrival.observe(el));
     return () => {
-      centre.disconnect();
+      phone.removeEventListener('change', watchCentre);
+      centre?.disconnect();
       arrival.disconnect();
     };
   }, []);
+
+  useEffect(() => {
+    if (matchMedia(PHONE).matches)
+      centreIn(tabs.current, tabs.current?.children[active] as HTMLElement);
+  }, [active]);
+
+  const goTo = (i: number) => {
+    if (matchMedia(PHONE).matches) centreIn(deck.current, panels.current[i]);
+    else
+      panels.current[i]?.scrollIntoView({
+        behavior: matchMedia('(prefers-reduced-motion: reduce)').matches
+          ? 'auto'
+          : 'smooth',
+        block: 'center',
+      });
+  };
 
   return (
     <div className={styles.story}>
       <div className={styles.rail}>
         <h3>Things I’ve worked on there</h3>
-        <ul>
-          {chapters.map(({ title, text, href, link }, i) => (
+        <ul ref={tabs}>
+          {chapters.map(({ title, tab, text, href, link }, i) => (
             <li key={title} data-on={active === i}>
               <button
                 type='button'
                 aria-current={active === i}
-                onClick={() =>
-                  panels.current[i]?.scrollIntoView({
-                    behavior: matchMedia('(prefers-reduced-motion: reduce)')
-                      .matches
-                      ? 'auto'
-                      : 'smooth',
-                    block: 'center',
-                  })
-                }
+                onClick={() => goTo(i)}
               >
-                {title}
+                <span className={styles.wide}>{title}</span>
+                <span className={styles.narrow}>{tab}</span>
               </button>
               {active === i && (
                 <div>
@@ -213,7 +249,7 @@ export function ZiteWork({ trips }: { trips: TripRow[] }) {
           ))}
         </ul>
       </div>
-      <div className={styles.panels}>
+      <div ref={deck} className={styles.panels}>
         {chapters.map(({ title, text, href, link, tone, visual }, i) => (
           <article
             key={title}
