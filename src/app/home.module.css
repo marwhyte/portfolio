@@ -248,17 +248,22 @@
     grid-template-columns: minmax(0, 1fr);
   }
   .hero {
-    padding-top: 2rem !important;
+    min-height: 0;
+    padding-top: 1.5rem !important;
   }
   .hero h1 {
-    font-size: 42vw;
+    font-size: clamp(3rem, 15vw, 5.5rem);
+    line-height: 1;
+  }
+  .hero h1 br {
+    display: none;
   }
   .hero p {
-    margin-top: 1.75rem;
-    font-size: 1.125rem;
+    margin-top: 1rem;
+    font-size: 1.25rem;
   }
   .hero figure {
-    margin: 1rem calc(-1 * var(--gutter)) 0;
+    margin: 0 calc(-1 * var(--gutter));
   }
   .globe {
     height: 96vw;

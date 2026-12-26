@@ -16,6 +16,15 @@ export const metadata: Metadata = {
   title: { default: 'Marco Whyte', template: '%s · Marco Whyte' },
   description:
     'Staff software engineer at Zite. My work, and a globe you can travel through.',
+  openGraph: {
+    title: 'Marco Whyte',
+    description:
+      'Staff software engineer at Zite. My work, and a globe you can travel through.',
+    url: '/',
+    siteName: 'Marco Whyte',
+    type: 'website',
+  },
+  twitter: { card: 'summary_large_image' },
 };
 
 export default function RootLayout({

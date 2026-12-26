@@ -98,7 +98,7 @@ export default async function Home() {
       <section className={styles.hero}>
         <div>
           <h1>
-            Marco
+            Marco{' '}
             <br />
             Whyte
           </h1>
