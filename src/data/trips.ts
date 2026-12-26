@@ -1186,6 +1186,54 @@ export const trips: Trip[] = [
       ),
     ],
   },
+  {
+    slug: 'khao-sok-railay',
+    place: 'Khao Sok & Railay',
+    country: 'Thailand',
+    codes: ['TH'],
+    date: '2026-12-02',
+    coords: [8.97, 98.82],
+    also: [[8.01, 98.84]],
+    accent: '#ffa53d',
+    line: 'Raft houses, river tubes and bird spotting with Robert. We found a hornbill.',
+    fact: { value: '1', label: 'hornbill, spotted' },
+    cover: 'sunset-rays.jpg',
+    pile: [
+      'raft-houses.jpg',
+      'hornbill.jpg',
+      'monkey-in-a-hammock.jpg',
+      'holding-up-the-rock.jpg',
+    ],
+    scenes: [
+      day('Khao Sok', 'Limestone, a green lake and a slow river.'),
+      full('cheow-lan-lake.jpg', 'Out on the lake.'),
+      row(
+        ['raft-houses.jpg', 'limestone-over-the-lake.jpg'],
+        'Raft houses at sunrise, and the cliffs behind them.'
+      ),
+      full('floating-down-the-river.jpg', 'Floating down the river.'),
+      day('Railay', 'Beaches, birds and one very relaxed monkey.'),
+      full('railay-sunset.jpg', 'First sunset.'),
+      row(
+        ['monkey-in-a-hammock.jpg', 'holding-up-the-rock.jpg'],
+        'The hammock was taken, so we held up a rock.'
+      ),
+      full(
+        'spot-the-hornbill.jpg',
+        'Bird spotting with Robert. There is a hornbill in this one.'
+      ),
+      full('hornbill.jpg', 'There.'),
+      full('sunset-rays.jpg', 'Same day, a few hours later.'),
+      row(
+        ['sugar-glider.jpg', 'swimming-at-railay.jpg'],
+        'A sugar glider, then one more swim.'
+      ),
+      day('Back in the city', 'Hotpot, Chang and mirrors.'),
+      row(['dinner-and-chang.jpg', 'hotpot.jpg']),
+      row(['mirror-after-dark.jpg', 'rooftop-mirror.jpg']),
+      full('city-park-at-dusk.jpg'),
+    ],
+  },
 ];
 
 export const tripBySlug = (slug: string) =>

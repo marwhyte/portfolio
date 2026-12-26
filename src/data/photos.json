@@ -326,6 +326,25 @@
   "jungle.png": [0.75, "#52604e"],
   "cat.png": [0.75, "#8a7a60"]
  },
+ "khao-sok-railay": {
+  "cheow-lan-lake.jpg": [0.75, "#588090"],
+  "raft-houses.jpg": [0.75, "#52727a"],
+  "limestone-over-the-lake.jpg": [0.75, "#6d725d"],
+  "floating-down-the-river.jpg": [0.75, "#737567"],
+  "railay-sunset.jpg": [0.75, "#9a7943"],
+  "monkey-in-a-hammock.jpg": [0.75, "#9a856f"],
+  "holding-up-the-rock.jpg": [0.75, "#b7bdc6"],
+  "spot-the-hornbill.jpg": [0.75, "#6c6962"],
+  "hornbill.jpg": [1.333, "#726a5f"],
+  "sunset-rays.jpg": [1.333, "#455774"],
+  "sugar-glider.jpg": [0.75, "#855e3f"],
+  "swimming-at-railay.jpg": [0.75, "#597a7c"],
+  "dinner-and-chang.jpg": [0.75, "#766f64"],
+  "rooftop-mirror.jpg": [0.75, "#916850"],
+  "hotpot.jpg": [0.75, "#7e6a53"],
+  "mirror-after-dark.jpg": [0.75, "#5b5242"],
+  "city-park-at-dusk.jpg": [0.75, "#676a58"]
+ },
  "koh-tao": {
   "scuba-bcd.png": [1.502, "#5c4f46"],
   "scuba-barracuda.png": [1.569, "#223c5d"],

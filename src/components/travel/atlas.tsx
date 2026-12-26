@@ -72,6 +72,7 @@ export function Atlas() {
 
   useEffect(() => {
     const slug = window.location.hash.slice(1);
+    if (slug === 'fly') setPlaying(true);
     const index = trips.findIndex((trip) => trip.slug === slug);
     if (index >= 0) goTo(index + 1, true);
   }, [goTo]);

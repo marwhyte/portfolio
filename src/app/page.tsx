@@ -111,7 +111,9 @@ export default async function Home() {
         <figure>
           <HeroGlobe className={styles.globe} />
           <figcaption>
-            <Link href='/blog'>Fly between places I’ve been since 2022</Link>
+            <Link href='/blog#fly'>
+              Fly between places I’ve been since 2022
+            </Link>
           </figcaption>
         </figure>
       </section>
