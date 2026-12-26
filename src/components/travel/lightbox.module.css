@@ -1,0 +1,73 @@
+.box {
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  background: rgb(8 10 10 / 0.98);
+  color: #f3f1ea;
+}
+.box[open] {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+.box::backdrop {
+  background: transparent;
+}
+.frame {
+  width: min(100vw, calc((100dvh - 4.5rem) * var(--ratio)));
+  aspect-ratio: var(--ratio);
+  margin: auto;
+  background-size: cover;
+  animation: appear 0.25s ease-out;
+}
+.frame img {
+  width: 100%;
+  height: 100%;
+  background-color: transparent !important;
+}
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.25rem max(0.75rem, env(safe-area-inset-bottom));
+  font-size: 0.9375rem;
+}
+.bar p {
+  flex: 1;
+  min-width: 0;
+  padding: 0 0.5rem;
+}
+.bar p::first-letter {
+  text-transform: uppercase;
+}
+.bar a {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  white-space: nowrap;
+}
+.bar span {
+  opacity: 0.65;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.bar button {
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  font-size: 1.125rem;
+}
+.bar button:hover {
+  background: rgb(255 255 255 / 0.14);
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .frame {
+    animation: none;
+  }
+}

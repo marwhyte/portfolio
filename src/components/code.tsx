@@ -1,11 +1,10 @@
 'use client';
 
-import hljs from 'highlight.js';
 import { ReactNode, useEffect } from 'react';
 
 export const Code = ({ children }: { children?: ReactNode }) => {
   useEffect(() => {
-    hljs.highlightAll();
+    import('highlight.js').then(({ default: hljs }) => hljs.highlightAll());
   }, []);
 
   return (

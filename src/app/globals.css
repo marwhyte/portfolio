@@ -3,42 +3,50 @@
 @tailwind utilities;
 
 :root {
-  --foreground-rgb: 0, 0, 0;
-  --background-start-rgb: 214, 219, 220;
-  --background-end-rgb: 255, 255, 255;
+  --bg: #eef1ee;
+  --ink: #10191b;
+  --muted: #55625f;
+  --line: #c6cec9;
+  --accent: #d63d1e;
+  --on-accent: #fff;
+  --gutter: clamp(1.25rem, 4vw, 4rem);
+}
+.dark,
+.night {
+  --bg: #0b1012;
+  --ink: #f3f1ea;
+  --muted: #a3afad;
+  --line: #2c393b;
+  --accent: #ff7a54;
+  --on-accent: #0b1012;
 }
 
-.grow {
-  transition: all 0.2s ease-in-out;
-}
-.grow:hover {
-  transform: scale(1.1);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --foreground-rgb: 255, 255, 255;
-    --background-start-rgb: 0, 0, 0;
-    --background-end-rgb: 0, 0, 0;
-  }
-}
-
+html,
 body {
-  color: rgb(var(--foreground-rgb));
-  background: linear-gradient(
-      to bottom,
-      transparent,
-      rgb(var(--background-end-rgb))
-    )
-    rgb(var(--background-start-rgb));
+  background: var(--bg);
+}
+body {
+  color: var(--ink);
+}
+.night {
+  background: var(--bg);
+  color: var(--ink);
+  color-scheme: dark;
 }
 
-@layer utilities {
-  .text-balance {
-    text-wrap: balance;
-  }
+h1,
+h2 {
+  font-weight: 800;
+  font-stretch: 62%;
+  line-height: 0.86;
+  letter-spacing: -0.015em;
+}
 
-  .paused {
-    animation-play-state: paused;
-  }
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+::selection {
+  background: var(--accent);
+  color: var(--on-accent);
 }

@@ -1,0 +1,29 @@
+.header {
+  position: relative;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 4.5rem;
+  padding: 0 var(--gutter);
+  background: transparent !important;
+}
+.name {
+  font-size: 1.125rem;
+  font-weight: 750;
+}
+.header nav {
+  display: flex;
+  align-items: center;
+  gap: clamp(1rem, 2.5vw, 2.25rem);
+  font-weight: 600;
+}
+.header a {
+  padding: 0.5rem 0;
+}
+.header a:hover,
+.header a[aria-current='page'] {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.35em;
+}

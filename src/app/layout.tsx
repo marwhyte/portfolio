@@ -1,17 +1,21 @@
 import type { Metadata } from 'next';
-import { Inter } from 'next/font/google';
+import { Archivo } from 'next/font/google';
 import './globals.css';
-import './gallery.css';
 import { Providers } from './providers';
 import { ReactNode } from 'react';
 import Header from './components/header';
 import Footer from './components/footer';
 
-const inter = Inter({ subsets: ['latin'] });
+const archivo = Archivo({
+  subsets: ['latin', 'latin-ext', 'vietnamese'],
+  axes: ['wdth'],
+});
 
 export const metadata: Metadata = {
-  title: 'Marco Whyte',
-  description: "A glimbse into Marco's life",
+  metadataBase: new URL('https://marcowhyte.com'),
+  title: { default: 'Marco Whyte', template: '%s · Marco Whyte' },
+  description:
+    'Staff software engineer at Zite. My work, and a globe you can travel through.',
 };
 
 export default function RootLayout({
@@ -20,21 +24,12 @@ export default function RootLayout({
   children: ReactNode;
 }>) {
   return (
-    <html className='!scroll-smooth' lang='en' suppressHydrationWarning>
-      <body className={inter.className}>
+    <html lang='en' suppressHydrationWarning>
+      <body className={archivo.className}>
         <Providers>
-          <div className='bg-white text-gray-900 dark:bg-gray-900 dark:text-white'>
-            <Header />
-            <div
-              style={{ minHeight: 'calc(100vh - 76px)' }}
-              className='flex flex-col'
-            >
-              <main className='flex-grow'>
-                <div>{children}</div>
-              </main>
-              <Footer />
-            </div>
-          </div>
+          <Header />
+          <main>{children}</main>
+          <Footer />
         </Providers>
       </body>
     </html>

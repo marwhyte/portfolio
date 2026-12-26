@@ -1,0 +1,19 @@
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  padding: clamp(4rem, 8vw, 8rem) var(--gutter) 2.5rem;
+}
+.footer p {
+  font-weight: 750;
+}
+.footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.75rem;
+}
+.footer a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}

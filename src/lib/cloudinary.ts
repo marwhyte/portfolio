@@ -16,7 +16,13 @@ export function cloudinaryImage(
   path: string,
   options: CloudinaryImageOptions = {}
 ): string {
-  const { width, height, quality = 'auto', format = 'auto', aspectRatio } = options;
+  const {
+    width,
+    height,
+    quality = 'auto',
+    format = 'auto',
+    aspectRatio,
+  } = options;
 
   // Remove leading slash and file extension (Cloudinary uses public_id without extension)
   let cleanPath = path.startsWith('/') ? path.slice(1) : path;
@@ -63,6 +69,14 @@ export function cloudinaryVideo(
   const transformString = transforms.join(',');
 
   return `https://res.cloudinary.com/${CLOUD_NAME}/video/upload/${transformString}/portfolio/public/${cleanPath}`;
+}
+
+/**
+ * First frame of a video, as a still image
+ */
+export function cloudinaryVideoPoster(path: string): string {
+  const cleanPath = path.replace(/^\//, '').replace(/\.mov$/i, '');
+  return `https://res.cloudinary.com/${CLOUD_NAME}/video/upload/so_0,q_auto,w_1080,c_limit/portfolio/public/${cleanPath}.jpg`;
 }
 
 /**

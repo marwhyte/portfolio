@@ -1,138 +1,205 @@
-import { BriefcaseIcon } from '@heroicons/react/16/solid';
-import Hero from './components/hero';
-import Projects from './components/projects';
+import { Source_Serif_4 } from 'next/font/google';
+import Image from 'next/image';
+import Link from 'next/link';
+import { HeroGlobe } from '@/components/home/hero-globe';
+import { Ridge } from '@/components/home/ridge';
+import { ZiteWork } from '@/components/home/zite-work';
+import { Img } from '@/components/travel/img';
+import { tripBySlug, trips } from '@/data/trips';
+import { getActivity } from '@/lib/github';
+import { allPhotos, photo, photosOf } from '@/lib/photos';
+import styles from './home.module.css';
 
-import ziteLogo from '../../public/zite.png';
-import grayceLogo from '../../public/grayce-logo.png';
-import modernizeMeLogo from '../../public/modernize-me-logo.png';
-import connectOurKidsLogo from '../../public/connect-our-kids-logo.png';
-import Image, { type ImageProps } from 'next/image';
-import Skills from './components/skills';
-// import ContactForm from './components/contact-form';
+const serif = Source_Serif_4({
+  subsets: ['latin'],
+  weight: '500',
+  variable: '--serif',
+});
 
-interface RoleType {
-  company: string;
-  title: string;
-  logo: ImageProps['src'];
-  start: string | { label: string; dateTime: string };
-  end: string | { label: string; dateTime: string };
-}
+const tableRows = [
+  'salkantay-trek',
+  'songkran-bangkok',
+  'uyuni',
+  'ha-giang-loop',
+  'death-road',
+  'barcelona',
+  'portugal',
+].flatMap((slug) => {
+  const trip = tripBySlug(slug);
+  return trip
+    ? {
+        id: slug,
+        trip: trip.place,
+        country: trip.country,
+        photos: photosOf(slug).length,
+      }
+    : [];
+});
 
-function Role({ role }: { role: RoleType }) {
-  const startLabel =
-    typeof role.start === 'string' ? role.start : role.start.label;
-  const startDate =
-    typeof role.start === 'string' ? role.start : role.start.dateTime;
+const roles = [
+  {
+    company: 'Zite',
+    title: 'Staff Software Engineer',
+    years: '2024 to now',
+    logo: '/zite.png',
+  },
+  {
+    company: 'Grayce',
+    title: 'Software Engineer',
+    years: '2020 to 2024',
+    logo: '/grayce-logo.png',
+  },
+  {
+    company: 'Connect Our Kids',
+    title: 'Software Engineering Intern',
+    years: '2020',
+    logo: '/connect-our-kids-logo.png',
+  },
+  {
+    company: 'ModernizeMe',
+    title: 'Freelance Developer',
+    years: '2018 to 2020',
+    logo: '/modernize-me-logo.png',
+  },
+];
 
-  const endLabel = typeof role.end === 'string' ? role.end : role.end.label;
-  const endDate = typeof role.end === 'string' ? role.end : role.end.dateTime;
+const repos = [
+  {
+    name: 'wand.email',
+    href: 'https://github.com/marwhyte/wand.email',
+    text: 'An email template builder. My main side project.',
+  },
+  {
+    name: 'paseo-plugins',
+    href: 'https://github.com/marwhyte/paseo-plugins',
+    text: 'Plugins for the Paseo desktop app: a PR review dashboard, chat search and more. A fork I keep adding to.',
+  },
+  {
+    name: 'portfolio',
+    href: 'https://github.com/marwhyte/portfolio',
+    text: 'This site. The globe is a canvas and some trigonometry, no map library.',
+  },
+];
+
+const strip: [string, string][] = [
+  ['uyuni', 'holding-hands.png'],
+  ['salkantay-trek', 'humantay-lake.png'],
+  ['friend-in-hanoi', 'man-on-bike.png'],
+  ['koh-tao', 'scuba-ship-wreck.png'],
+  ['guatemala', 'boys-sunrise.png'],
+  ['portugal', 'tram-28.jpg'],
+];
+
+export default async function Home() {
+  const activity = await getActivity();
 
   return (
-    <li className='flex gap-4'>
-      <div className='h-10 relative mt-1 flex w-10 flex-none items-center justify-center rounded-full shadow-md shadow-gray-800/5 ring-1 ring-gray-900/5 dark:border dark:border-gray-700/50 dark:bg-gray-800 dark:ring-0'>
-        <Image
-          src={role.logo}
-          alt=''
-          className={role.company === 'Zite' ? 'h-5 w-5' : 'h-7 w-7'}
-          unoptimized
-        />
-      </div>
-      <dl className='flex flex-auto flex-wrap gap-x-2'>
-        <dt className='sr-only'>Company</dt>
-        <dd className='w-full flex-none text-sm font-medium text-gray-900 dark:text-gray-100'>
-          {role.company}
-        </dd>
-        <dt className='sr-only'>Role</dt>
-        <dd className='text-xs text-gray-500 dark:text-gray-400'>
-          {role.title}
-        </dd>
-        <dt className='sr-only'>Date</dt>
-        <dd
-          className='ml-auto text-xs text-gray-400 dark:text-gray-500'
-          aria-label={`${startLabel} until ${endLabel}`}
-        >
-          <time dateTime={startDate}>{startLabel}</time>{' '}
-          <span aria-hidden='true'>—</span>{' '}
-          <time dateTime={endDate}>{endLabel}</time>
-        </dd>
-      </dl>
-    </li>
-  );
-}
-
-function Resume() {
-  const resume: Array<RoleType> = [
-    {
-      company: 'Zite',
-      title: 'Staff Software Engineer',
-      logo: ziteLogo,
-      start: '2024',
-      end: 'Present',
-    },
-    {
-      company: 'Grayce',
-      title: 'Software Engineer',
-      logo: grayceLogo,
-      start: '2020',
-      end: '2024',
-    },
-    {
-      company: 'Connect our Kids',
-      title: 'Software Internship',
-      logo: connectOurKidsLogo,
-      start: '2020',
-      end: '2020',
-    },
-    {
-      company: 'ModernizeMe',
-      title: 'Freelance developer',
-      logo: modernizeMeLogo,
-      start: '2018',
-      end: '2020',
-    },
-  ];
-
-  return (
-    <div
-      id='work'
-      style={{ scrollMarginTop: '75px' }}
-      className='rounded-2xl border border-gray-100 p-6 dark:border-gray-700/40'
-    >
-      <h2 className='flex text-sm font-semibold text-gray-900 dark:text-gray-100'>
-        <BriefcaseIcon className='h-6 w-6 flex-none' />
-        <span className='ml-3'>Work</span>
-      </h2>
-      <ol className='mt-6 space-y-4'>
-        {resume.map((role, roleIndex) => (
-          <Role key={roleIndex} role={role} />
-        ))}
-      </ol>
-      {/* <Button href='#' variant='secondary' className='group mt-6 w-full'>
-        Download CV
-        <ArrowDownIcon className='h-4 w-4 stroke-gray-400 transition group-active:stroke-gray-600 dark:group-hover:stroke-gray-50 dark:group-active:stroke-gray-50' />
-      </Button> */}
-    </div>
-  );
-}
-
-export default function Home() {
-  return (
-    <>
-      <Hero />
-      <div className='mx-auto max-w-7xl px-6 lg:px-8'>
-        <Skills />
-      </div>
-      <div className='mx-auto mt-24 max-w-5xl md:mt-28'>
-        <div className='mx-auto grid max-w-xl grid-cols-1  gap-y-20 px-6 lg:max-w-none lg:grid-cols-2'>
-          <div className='px-6 lg:px-0'>
-            <Projects />
-          </div>
-          <div className='mb-24 space-y-10 lg:pl-16 xl:pl-24'>
-            {/* <ContactForm /> */}
-            <Resume />
-          </div>
+    <div className={styles.home}>
+      <section className={styles.hero}>
+        <div>
+          <h1>
+            Marco
+            <br />
+            Whyte
+          </h1>
+          <p>
+            Staff software engineer at <a href='https://www.zite.com'>Zite</a>,
+            where I build the tools people use to make their own software. Some
+            of it was written in Rio, Da Nang and Tamarindo.
+          </p>
         </div>
-      </div>
-    </>
+        <figure>
+          <HeroGlobe className={styles.globe} />
+          <figcaption>
+            <Link href='/blog'>Fly between places I’ve been since 2022</Link>
+          </figcaption>
+        </figure>
+      </section>
+
+      <section id='work' className={`${styles.work} ${serif.variable}`}>
+        <div className={styles.workIntro}>
+          <h2>
+            I work on{' '}
+            <a href='https://www.zite.com'>
+              Zite
+              <svg viewBox='0 0 200 14' aria-hidden='true'>
+                <path d='M4 10C60 3 130 3 196 6' />
+              </svg>
+            </a>
+          </h2>
+          <p>
+            You describe the software your team needs. Zite builds the database,
+            the app and the automations around it, then hosts and secures them.
+          </p>
+        </div>
+        <ZiteWork trips={tableRows} />
+        <a className={styles.also} href='https://www.fillout.com'>
+          <img src='/zite/fillout.svg' alt='' />
+          <h3>Fillout</h3>
+          <p>
+            The form builder Zite grew out of. Themes, translations and a good
+            share of the everyday details.
+          </p>
+        </a>
+      </section>
+
+      <section id='github' className={styles.github}>
+        <h2>On GitHub</h2>
+        {activity && <Ridge activity={activity} />}
+        <ul className={styles.repos}>
+          {repos.map((repo) => (
+            <li key={repo.name}>
+              <a href={repo.href}>{repo.name}</a>
+              <p>{repo.text}</p>
+            </li>
+          ))}
+        </ul>
+        <a className={styles.more} href='https://github.com/marwhyte'>
+          github.com/marwhyte
+        </a>
+      </section>
+
+      <section className={styles.career}>
+        <h2>Where I’ve worked</h2>
+        <ol>
+          {roles.map((role) => (
+            <li key={role.company}>
+              <Image src={role.logo} alt='' width={40} height={40} />
+              <strong>{role.company}</strong>
+              <span>{role.title}</span>
+              <time>{role.years}</time>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section className={styles.away}>
+        <div>
+          <h2>Away from the keyboard</h2>
+          <p>
+            {allPhotos().length} photos, from a salt flat, a shipwreck and five
+            days on foot to Machu Picchu.
+          </p>
+        </div>
+        <div className={styles.strip}>
+          {strip.map(([slug, name]) => {
+            const p = photo(slug, name);
+            return (
+              <Link
+                key={slug}
+                href={`/blog/${slug}`}
+                style={{ flexGrow: p.ratio, flexBasis: `${p.ratio * 12}rem` }}
+              >
+                <Img photo={p} sizes='(max-width: 820px) 80vw, 33vw' />
+                <span>{trips.find((t) => t.slug === slug)?.place}</span>
+              </Link>
+            );
+          })}
+        </div>
+        <Link className={styles.more} href='/blog'>
+          See more places
+        </Link>
+      </section>
+    </div>
   );
 }

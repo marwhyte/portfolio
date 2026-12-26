@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect } from 'react';
-import hljs from 'highlight.js';
 import 'highlight.js/styles/github-dark.css'; // Theme choice
 
 const CodeSnippet = ({
@@ -12,7 +11,7 @@ const CodeSnippet = ({
   language: string;
 }) => {
   useEffect(() => {
-    hljs.highlightAll();
+    import('highlight.js').then(({ default: hljs }) => hljs.highlightAll());
   }, []);
 
   return (
