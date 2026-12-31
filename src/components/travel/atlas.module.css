@@ -7,8 +7,21 @@
   position: sticky;
   top: 0;
   height: 100vh;
-  height: 100dvh;
   overflow: hidden;
+}
+/* The part a phone's address bar never covers. The globe runs on behind the
+   bar, so nothing has to resize when it slides away mid-swipe. */
+.front {
+  --svh: 1vh;
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(100 * var(--svh));
+  container-type: size;
+}
+@supports (height: 1svh) {
+  .front {
+    --svh: 1svh;
+  }
 }
 .globe {
   position: absolute;
@@ -307,26 +320,33 @@
   }
   .label {
     right: var(--gutter);
-    bottom: 5rem;
+    bottom: 4.25rem;
     width: auto;
   }
   .label h2 {
-    font-size: clamp(3.25rem, 19vw, 6rem);
+    font-size: clamp(3.25rem, 17vw, 6rem);
   }
   .label h2[data-long='true'] {
     font-size: clamp(2.5rem, 12.5vw, 4.5rem);
   }
   .country {
-    margin-top: 0.7rem;
+    margin-top: 0.5rem;
     font-size: 1.125rem;
   }
   .line {
-    margin-top: 0.5rem;
-    font-size: 1rem;
-    line-height: 1.4;
+    margin-top: 0.35rem;
+    font-size: 0.9375rem;
+    line-height: 1.35;
   }
   .enter {
-    margin-top: 1rem;
+    flex-wrap: nowrap;
+    margin-top: 0.8rem;
+  }
+  .enter .primary {
+    flex: none;
+  }
+  .enter p {
+    line-height: 1.25;
   }
   .when {
     margin-bottom: 0.4rem;
@@ -338,22 +358,22 @@
   .print[data-n='0'],
   .print[data-n='1'],
   .print[data-n='2'] {
-    --area: min(37vw, 21vh);
+    --area: min(37vw, 20 * var(--svh));
     bottom: auto;
     right: auto;
   }
   .print[data-n='0'] {
     left: 4vw;
-    top: 34vh;
+    top: 26%;
   }
   .print[data-n='1'] {
     left: 34vw;
-    top: 30vh;
+    top: 22%;
     z-index: 3;
   }
   .print[data-n='2'] {
     left: 60vw;
-    top: 35vh;
+    top: 27%;
   }
   .print[data-n='3'] {
     display: none;
@@ -370,7 +390,7 @@
     content: none;
   }
 }
-@media (max-width: 820px) and (max-height: 700px) {
+@container (max-width: 820px) and (max-height: 620px) {
   .line {
     display: none;
   }

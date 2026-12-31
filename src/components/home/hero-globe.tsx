@@ -13,6 +13,7 @@ export function HeroGlobe({ className }: { className?: string }) {
     if (!el) return;
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     let view = fitCanvas(el);
+    let resized = false;
     let frame = 0;
     let visible = true;
     let lon = -70;
@@ -35,7 +36,12 @@ export function HeroGlobe({ className }: { className?: string }) {
 
     const render = () => {
       frame = requestAnimationFrame(render);
-      if (!visible || !view.ctx) return;
+      if (!visible) return;
+      if (resized) {
+        view = fitCanvas(el);
+        resized = false;
+      }
+      if (!view.ctx) return;
       if (!drag) {
         lon += speed;
         speed += ((reduce ? 0 : 0.06) - speed) * 0.03;
@@ -70,7 +76,9 @@ export function HeroGlobe({ className }: { className?: string }) {
     };
     const up = () => (drag = null);
 
-    const resize = new ResizeObserver(() => (view = fitCanvas(el)));
+    const resize = new ResizeObserver(() => {
+      resized = true;
+    });
     resize.observe(el);
     const watch = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;

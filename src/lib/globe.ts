@@ -243,7 +243,10 @@ function drawArc(
   ctx.restore();
 }
 
-/** Sizes the canvas for the display and returns a context in CSS pixels */
+/**
+ * Sizes the canvas for the display and returns a context in CSS pixels.
+ * This also blanks it, so only call it right before drawing.
+ */
 export function fitCanvas(canvas: HTMLCanvasElement) {
   const dpr = Math.min(2, window.devicePixelRatio || 1);
   const { clientWidth: width, clientHeight: height } = canvas;

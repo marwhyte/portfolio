@@ -23,6 +23,11 @@ const smooth = (t: number) => {
 
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 
+// Not innerHeight: that changes as a phone's address bar slides, which would
+// move the map without any scrolling
+const scrollRange = (track: HTMLElement, stage: HTMLElement) =>
+  track.offsetHeight - stage.offsetHeight;
+
 /**
  * Position 0 is the intro and position n is stop n. Between stops the first
  * and last quarter of the scroll hold still, so each place gets a moment.
@@ -55,14 +60,15 @@ function cameraAt(position: number, idleLon: number) {
 export function Atlas() {
   const track = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
+  const front = useRef<HTMLDivElement>(null);
   const odometer = useRef<HTMLSpanElement>(null);
   const [active, setActive] = useState(0);
   const [playing, setPlaying] = useState(false);
 
   const goTo = useCallback((position: number, instant = false) => {
     const el = track.current;
-    if (!el) return;
-    const step = (el.offsetHeight - window.innerHeight) / LAST;
+    if (!el || !canvas.current) return;
+    const step = scrollRange(el, canvas.current) / LAST;
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     window.scrollTo({
       top: el.offsetTop + Math.max(0, Math.min(LAST, position)) * step,
@@ -80,10 +86,12 @@ export function Atlas() {
   useEffect(() => {
     const el = canvas.current;
     const scroller = track.current;
-    if (!el || !scroller) return;
+    const clear = front.current;
+    if (!el || !scroller || !clear) return;
 
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     let view = fitCanvas(el);
+    let resized = false;
     let position = -1;
     let shown = -1;
     let frame = 0;
@@ -91,7 +99,7 @@ export function Atlas() {
     let lastActive = -1;
 
     const target = () => {
-      const range = scroller.offsetHeight - window.innerHeight;
+      const range = scrollRange(scroller, el);
       return Math.max(
         0,
         Math.min(LAST, ((window.scrollY - scroller.offsetTop) / range) * LAST)
@@ -100,8 +108,15 @@ export function Atlas() {
 
     const render = (time: number) => {
       frame = requestAnimationFrame(render);
-      if (!visible || !view.ctx) return;
-      const { ctx, width, height } = view;
+      if (!visible) return;
+      if (resized) {
+        view = fitCanvas(el);
+        resized = false;
+        shown = -1;
+      }
+      if (!view.ctx) return;
+      const { ctx, width } = view;
+      const height = clear.offsetHeight;
 
       const goal = target();
       // Long jumps would otherwise spin past every stop in between
@@ -162,13 +177,13 @@ export function Atlas() {
         }
       });
 
-      drawGlobe(ctx, width, height, {
+      drawGlobe(ctx, width, view.height, {
         center: cam.center,
         radius: mix(rest, close, cam.zoom),
         x: wide ? mix(width * 0.68, width * 0.4, arrive) : width / 2,
         y: wide
           ? mix(height * 0.5, height * 0.4, arrive)
-          : mix(height * 0.34, height * 0.26, arrive),
+          : mix(height * 0.34, height * 0.18, arrive),
         sphere: ['#1b2f33', '#0b1417'],
         land: 'rgba(180,205,205,0.42)',
         been: '#f3f1ea',
@@ -187,8 +202,7 @@ export function Atlas() {
     };
 
     const resize = new ResizeObserver(() => {
-      view = fitCanvas(el);
-      shown = -1;
+      resized = true;
     });
     resize.observe(el);
     const watch = new IntersectionObserver(([entry]) => {
@@ -263,139 +277,146 @@ export function Atlas() {
       <div className={styles.stage}>
         <canvas ref={canvas} className={styles.globe} aria-hidden='true' />
 
-        <div
-          className={styles.intro}
-          data-on={active === 0}
-          {...inertUnless(active === 0)}
-        >
-          <h1>
-            Travels
-            <br />
-            since 2022
-          </h1>
-          <p>
-            {trips.length} stops, the ones I have photos to show for. Scroll to
-            fly from one to the next.
-          </p>
-          <div className={styles.introActions}>
-            <button
-              type='button'
-              className={styles.primary}
-              onClick={() => setPlaying(true)}
-            >
-              Fly the route
-            </button>
-            <Link href='/blog/photos'>Browse the photos</Link>
+        <div ref={front} className={styles.front}>
+          <div
+            className={styles.intro}
+            data-on={active === 0}
+            {...inertUnless(active === 0)}
+          >
+            <h1>
+              Travels
+              <br />
+              since 2022
+            </h1>
+            <p>
+              {trips.length} stops, the ones I have photos to show for. Scroll
+              to fly from one to the next.
+            </p>
+            <div className={styles.introActions}>
+              <button
+                type='button'
+                className={styles.primary}
+                onClick={() => setPlaying(true)}
+              >
+                Fly the route
+              </button>
+              <Link href='/blog/photos'>Browse the photos</Link>
+            </div>
           </div>
-        </div>
 
-        {trips.map((trip, i) => {
-          const offset = active - 1 - i;
-          if (Math.abs(offset) > 1) return null;
-          return (
-            <article
-              key={trip.slug}
-              className={styles.stop}
-              data-state={offset === 0 ? 'here' : offset > 0 ? 'left' : 'ahead'}
-              style={{ '--accent': trip.accent } as CSSProperties}
-              {...inertUnless(offset === 0)}
-            >
-              <div className={styles.pile}>
-                {trip.pile.map((name, n) => {
-                  const p = photo(trip.slug, name);
-                  return (
-                    <Link
-                      key={name}
-                      href={`/blog/${trip.slug}`}
-                      className={styles.print}
-                      data-n={n}
-                      tabIndex={-1}
-                      style={{ '--ratio': p.ratio } as CSSProperties}
-                    >
-                      <Img
-                        photo={p}
-                        sizes='(max-width: 820px) 45vw, 26vw'
-                        eager
-                      />
-                    </Link>
-                  );
-                })}
-              </div>
-              <div className={styles.label}>
-                <p className={styles.when}>
-                  {formatMonth(trip.date)}
-                  <span>{formatCoords(trip.coords)}</span>
-                </p>
-                <h2 data-long={trip.place.length > 11}>{trip.place}</h2>
-                {trip.place !== trip.country && (
-                  <p className={styles.country}>{trip.country}</p>
-                )}
-                <p className={styles.line}>{trip.line}</p>
-                <div className={styles.enter}>
-                  <Link href={`/blog/${trip.slug}`} className={styles.primary}>
-                    Open {photosOf(trip.slug).length} photos
-                  </Link>
-                  {trip.fact && (
-                    <p>
-                      <strong>{trip.fact.value}</strong> {trip.fact.label}
-                    </p>
-                  )}
+          {trips.map((trip, i) => {
+            const offset = active - 1 - i;
+            if (Math.abs(offset) > 1) return null;
+            return (
+              <article
+                key={trip.slug}
+                className={styles.stop}
+                data-state={
+                  offset === 0 ? 'here' : offset > 0 ? 'left' : 'ahead'
+                }
+                style={{ '--accent': trip.accent } as CSSProperties}
+                {...inertUnless(offset === 0)}
+              >
+                <div className={styles.pile}>
+                  {trip.pile.map((name, n) => {
+                    const p = photo(trip.slug, name);
+                    return (
+                      <Link
+                        key={name}
+                        href={`/blog/${trip.slug}`}
+                        className={styles.print}
+                        data-n={n}
+                        tabIndex={-1}
+                        style={{ '--ratio': p.ratio } as CSSProperties}
+                      >
+                        <Img
+                          photo={p}
+                          sizes='(max-width: 820px) 45vw, 26vw'
+                          eager
+                        />
+                      </Link>
+                    );
+                  })}
                 </div>
-              </div>
-            </article>
-          );
-        })}
+                <div className={styles.label}>
+                  <p className={styles.when}>
+                    {formatMonth(trip.date)}
+                    <span>{formatCoords(trip.coords)}</span>
+                  </p>
+                  <h2 data-long={trip.place.length > 11}>{trip.place}</h2>
+                  {trip.place !== trip.country && (
+                    <p className={styles.country}>{trip.country}</p>
+                  )}
+                  <p className={styles.line}>{trip.line}</p>
+                  <div className={styles.enter}>
+                    <Link
+                      href={`/blog/${trip.slug}`}
+                      className={styles.primary}
+                    >
+                      Open {photosOf(trip.slug).length} photos
+                    </Link>
+                    {trip.fact && (
+                      <p>
+                        <strong>{trip.fact.value}</strong> {trip.fact.label}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              </article>
+            );
+          })}
 
-        <div className={styles.dock} data-on={active > 0}>
-          <div className={styles.controls}>
-            <button
-              type='button'
-              onClick={() => goTo(active - 1)}
-              aria-label='Previous stop'
-            >
-              ←
-            </button>
-            <button
-              type='button'
-              onClick={() => setPlaying((v) => !v)}
-              aria-label={playing ? 'Pause' : 'Play the route'}
-            >
-              {playing ? '❚❚' : '►'}
-            </button>
-            <button
-              type='button'
-              onClick={() => goTo(active + 1)}
-              disabled={active >= LAST}
-              aria-label='Next stop'
-            >
-              →
-            </button>
+          <div className={styles.dock} data-on={active > 0}>
+            <div className={styles.controls}>
+              <button
+                type='button'
+                onClick={() => goTo(active - 1)}
+                aria-label='Previous stop'
+              >
+                ←
+              </button>
+              <button
+                type='button'
+                onClick={() => setPlaying((v) => !v)}
+                aria-label={playing ? 'Pause' : 'Play the route'}
+              >
+                {playing ? '❚❚' : '►'}
+              </button>
+              <button
+                type='button'
+                onClick={() => goTo(active + 1)}
+                disabled={active >= LAST}
+                aria-label='Next stop'
+              >
+                →
+              </button>
+            </div>
+            <nav className={styles.timeline} aria-label='Stops'>
+              {trips.map((trip, i) => {
+                const year = trip.date.slice(0, 4);
+                const isNewYear = year !== trips[i - 1]?.date.slice(0, 4);
+                return (
+                  <button
+                    key={trip.slug}
+                    type='button'
+                    data-year={isNewYear ? year : undefined}
+                    data-name={trip.place}
+                    data-side={i > LAST / 2 ? 'right' : 'left'}
+                    aria-label={`${trip.place}, ${formatMonth(trip.date)}`}
+                    aria-current={active - 1 === i}
+                    data-past={active - 1 > i}
+                    onClick={() => {
+                      setPlaying(false);
+                      goTo(i + 1, Math.abs(i + 1 - active) > 3);
+                    }}
+                  />
+                );
+              })}
+            </nav>
+            <p className={styles.odometer}>
+              <span ref={odometer}>0</span> km
+            </p>
           </div>
-          <nav className={styles.timeline} aria-label='Stops'>
-            {trips.map((trip, i) => {
-              const year = trip.date.slice(0, 4);
-              const isNewYear = year !== trips[i - 1]?.date.slice(0, 4);
-              return (
-                <button
-                  key={trip.slug}
-                  type='button'
-                  data-year={isNewYear ? year : undefined}
-                  data-name={trip.place}
-                  data-side={i > LAST / 2 ? 'right' : 'left'}
-                  aria-label={`${trip.place}, ${formatMonth(trip.date)}`}
-                  aria-current={active - 1 === i}
-                  data-past={active - 1 > i}
-                  onClick={() => {
-                    setPlaying(false);
-                    goTo(i + 1, Math.abs(i + 1 - active) > 3);
-                  }}
-                />
-              );
-            })}
-          </nav>
-          <p className={styles.odometer}>
-            <span ref={odometer}>0</span> km
-          </p>
         </div>
       </div>
     </section>
